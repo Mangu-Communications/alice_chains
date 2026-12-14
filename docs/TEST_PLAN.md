@@ -436,6 +436,18 @@ Harness: real `http.Server` + `initSocket()` (`api/socket.ts:21`) on port 0; cli
 | TC-REG-14 | I | `POST /api/trpc/message.send` with a 2 MB body | post-SEC-C-20: 413. Currently accepted up to 50 MB (`api/boot.ts:17`) | SEC-C-20 |
 | TC-REG-15 | I | `GET /` in production mode | response carries CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`; `script-src` contains no `'unsafe-inline'`/`'unsafe-eval'` | SEC-C-17 |
 
+### 5.9 Operator tooling — `scripts/`
+
+TC-TOOL-01…03 live in `test/env-example.test.ts` (P-TOOL-7) and TC-TOOL-04…06 in `scripts/seed-guards.test.ts` (P-TOOL-9). The reset script is exercised for real, with `docker` and `npm` replaced by PATH shims that log their arguments, so the assertions are about which commands ran and in what order.
+
+| ID | Type | Steps | Expected | Verifies |
+|---|---|---|---|---|
+| TC-TOOL-07 | U | `scripts/reset-dev.sh --yes` with `DATABASE_URL` on a non-local host | non-zero exit, `Refusing` naming the host on stderr, the connection string never echoed, **zero** `docker` or `npm` invocations | P-TOOL-2 |
+| TC-TOOL-08 | U | local `DATABASE_URL`, no `--yes`, stdin not a TTY | the `DESTROY` warning naming the host is printed, then the script stops with `Nothing was touched`; zero invocations | P-TOOL-2 |
+| TC-TOOL-09 | U | local `DATABASE_URL`, `--yes` | exit 0; warning precedes destruction in the output; calls are `docker info` → `compose down --volumes --remove-orphans` → `compose up -d db` → readiness poll → `npm run db:migrate` last | P-TOOL-2 |
+| TC-TOOL-10 | U | `STORAGE_LOCAL_DIR` inside the repo vs. outside | inside: listed in the warning and removed; outside: not listed, untouched | P-TOOL-2 |
+| TC-TOOL-11 | U | `scripts/reset-dev-guard.ts` with `DATABASE_URL` unset, unparseable, and `db` | exit 2, exit 2, exit 0 printing `db` — fails closed like the seed guard it reuses | P-TOOL-2 |
+
 ---
 
 ## 6. E2E scenarios (Playwright)

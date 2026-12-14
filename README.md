@@ -70,6 +70,7 @@ docker compose up             # app on http://localhost:3000
 | `npm run db:push` | sync schema without a migration — **scratch development only** |
 | `npm run db:studio` | Drizzle Studio |
 | `npm run db:seed` | demo members, a direct conversation and a group, plus a working session cookie for each — **local databases only** |
+| `npm run db:reset` | **destructive** — wipe the compose volumes and local attachments, recreate MySQL, re-migrate; says what it will destroy and asks first — **local databases only**, no override |
 | `npm run check:a11y` | assert every icon-only control has an accessible name |
 | `npm run check:bundle` | assert the initial JS payload against the NFR-PERF-06 budget |
 | `npm run generate-vapid` | generate a VAPID key pair for web push |

@@ -147,6 +147,28 @@ service name inside compose. There is no override flag, deliberately: a flag is
 something a line in a shell history can pass. Re-running is safe; every insert
 is keyed on a stable demo union id and skipped when the row already exists.
 
+## 5b. Start over
+
+```bash
+./scripts/reset-dev.sh        # or: npm run db:reset
+```
+
+**This destroys data.** It removes the compose volumes for this project — the
+database, and the attachment and MinIO volumes if they exist — deletes
+`STORAGE_LOCAL_DIR` when that directory is inside the repository, then brings
+MySQL back up and applies every migration. You end where a first-time clone
+ends: empty schema, no rows. `npm run db:seed` afterwards if you want demo
+members again.
+
+It prints exactly what it is about to destroy and makes you type `reset`
+before it does. Pass `--yes` to skip the prompt from a script. It applies the
+same refusal as the seed: `DATABASE_URL` must name a local host, there is no
+override flag, and the refusal is checked before anything else — before it
+even asks whether Docker is running.
+
+If you run your own MySQL instead of the compose one, the script will not
+touch it. Drop and recreate the database yourself, then `npm run db:migrate`.
+
 ---
 
 ## 6. Run the whole stack in containers
