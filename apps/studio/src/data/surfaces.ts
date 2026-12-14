@@ -393,11 +393,11 @@ export const SURFACES: Surface[] = [
   },
   {
     name: "Reset-dev",
-    path: "scripts/reset-dev.sh",
+    path: "./scripts/reset-dev.sh",
     kind: "tool",
-    status: "hygiene",
+    status: "shipped",
     purpose: "Destructive local reset, guarded.",
-    build: "P-TOOL-2. Not started.",
+    build: "P-TOOL-2.",
   },
   {
     name: "Drizzle Studio",

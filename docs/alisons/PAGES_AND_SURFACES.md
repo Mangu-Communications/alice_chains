@@ -79,6 +79,6 @@ Information architecture of Alisons. **Today the running product has four routes
 |---|---|---|
 | Dev seed | `npm run db:seed` | shipped |
 | Dev bootstrap | `./scripts/dev.sh` | shipped |
-| Reset-dev | `scripts/reset-dev.sh` | hygiene — not started |
+| Reset-dev | `scripts/reset-dev.sh` | shipped |
 | Drizzle Studio | `npm run db:studio` | shipped |
 | VAPID generator | `npm run generate-vapid` | shipped |
