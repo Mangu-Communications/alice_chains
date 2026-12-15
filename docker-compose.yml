@@ -83,11 +83,18 @@ services:
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: mysql://${MYSQL_USER:-alice}:${MYSQL_PASSWORD:-alice_pw}@db:3306/${MYSQL_DATABASE:-alice_chains}
-      VITE_KIMI_AUTH_URL: ${VITE_KIMI_AUTH_URL:?set VITE_KIMI_AUTH_URL in .env}
-      VITE_APP_ID: ${VITE_APP_ID:?set VITE_APP_ID in .env}
+      # H-7: renamed env vars. The app accepts the old names
+      # (VITE_KIMI_AUTH_URL, VITE_APP_ID, JWT_SECRET) with a deprecation
+      # warning, so an existing .env still works via the passthrough below.
+      KIMI_AUTH_URL: ${KIMI_AUTH_URL:-}
+      KIMI_APP_ID: ${KIMI_APP_ID:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # Backward compat: pass old names through for existing .env files.
+      VITE_KIMI_AUTH_URL: ${VITE_KIMI_AUTH_URL:-}
+      VITE_APP_ID: ${VITE_APP_ID:-}
+      JWT_SECRET: ${JWT_SECRET:-}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
       APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
-      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       OWNER_UNION_ID: ${OWNER_UNION_ID:-}
       # Attachments. Defaults to the filesystem so the stack works with no
       # extra services; switch to s3 with the minio profile above.
