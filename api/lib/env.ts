@@ -22,16 +22,48 @@ const bareOrigin = (label: string) =>
     }
   });
 
+/**
+ * H-7. Renamed environment variables, with backward compatibility.
+ *
+ *   VITE_KIMI_AUTH_URL → KIMI_AUTH_URL
+ *   VITE_APP_ID        → KIMI_APP_ID
+ *   JWT_SECRET         → SESSION_SECRET
+ *
+ * The old names still work: `migrateEnvNames` copies the old value to the new
+ * key when only the old key is set, and emits a deprecation warning. Remove
+ * the migration in the next major version (R2 in TECH_SPEC §8.5).
+ */
+const ENV_RENAMES: ReadonlyArray<[newName: string, oldName: string]> = [
+  ["KIMI_AUTH_URL", "VITE_KIMI_AUTH_URL"],
+  ["KIMI_APP_ID", "VITE_APP_ID"],
+  ["SESSION_SECRET", "JWT_SECRET"],
+];
+
+function migrateEnvNames(source: Record<string, string | undefined>): void {
+  for (const [newName, oldName] of ENV_RENAMES) {
+    if (source[newName] && source[newName] !== "") continue; // new name already set
+    if (source[oldName] && source[oldName] !== "") {
+      source[newName] = source[oldName];
+      console.warn(
+        `[env] ${oldName} is deprecated — rename it to ${newName} in .env. ` +
+          `The old name will stop working in a future release.`
+      );
+    }
+  }
+}
+
+migrateEnvNames(process.env as Record<string, string | undefined>);
+
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
-  VITE_KIMI_AUTH_URL: bareOrigin("VITE_KIMI_AUTH_URL"),
-  VITE_APP_ID: z.string().min(1),
+  KIMI_AUTH_URL: bareOrigin("KIMI_AUTH_URL"),
+  KIMI_APP_ID: z.string().min(1),
   // S-17. Both accepted `min(1)`: a one-character HMAC key started the server
   // and every session in the deployment was forgeable by anyone who guessed it.
   // 32 bytes is the SHA-256 block-equivalent floor; below it the key is the
   // weakest part of the construction.
   APP_SECRET: secret("APP_SECRET"),
-  JWT_SECRET: secret("JWT_SECRET"),
+  SESSION_SECRET: secret("SESSION_SECRET"),
   PORT: z.string().default("3000"),
   // Dev-only: the port the API binds while Vite serves the client on 3000 and
   // proxies /api + /socket.io here. Must match CLIENT_PORT/API_PORT in
@@ -153,8 +185,8 @@ function secret(label: string) {
  * at import time — before the server can bind a port — rather than left to code
  * review.
  *
- * `VITE_APP_ID` is a public OAuth client identifier and `VITE_KIMI_AUTH_URL` a
- * public origin; neither matches the pattern.
+ * Since H-7 the app reads `KIMI_AUTH_URL` and `KIMI_APP_ID` (no VITE_ prefix).
+ * The old names still work via `migrateEnvNames`, and neither is a secret.
  */
 const SECRET_NAME_PATTERN = /SECRET|TOKEN|KEY|PASSWORD|PASSWD|CREDENTIAL/i;
 

@@ -43,10 +43,10 @@ jobs:
       # api/lib/env.ts parses these at import time and refuses to start on a
       # secret shorter than 32 characters. CI values, not secrets: nothing they
       # protect exists in this job.
-      VITE_KIMI_AUTH_URL: https://auth.example.com
-      VITE_APP_ID: ci-app-id
+      KIMI_AUTH_URL: https://auth.example.com
+      KIMI_APP_ID: ci-app-id
       APP_SECRET: ci-app-secret-thirty-two-characters-min
-      JWT_SECRET: ci-session-secret-thirty-two-chars-min
+      SESSION_SECRET: ci-session-secret-thirty-two-chars-min
       PUBLIC_BASE_URL: http://localhost:3000
       NODE_ENV: test
 

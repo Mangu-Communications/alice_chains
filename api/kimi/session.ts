@@ -31,7 +31,7 @@ function encode(value: string) {
 }
 
 function signature(payload: string) {
-  return createHmac("sha256", env.JWT_SECRET).update(payload).digest("base64url");
+  return createHmac("sha256", env.SESSION_SECRET).update(payload).digest("base64url");
 }
 
 /** A hash of the user agent — never the header itself. */

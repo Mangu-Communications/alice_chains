@@ -1,8 +1,9 @@
 /**
  * The OAuth endpoint contract, defined once.
  *
- * `VITE_KIMI_AUTH_URL` is a bare **origin**. Every endpoint is derived from it
- * here so no other module ever concatenates a provider URL.
+ * `KIMI_AUTH_URL` (was `VITE_KIMI_AUTH_URL` before H-7) is a bare **origin**.
+ * Every endpoint is derived from it here so no other module ever concatenates a
+ * provider URL.
  *
  * Before S-4 the client built `${authUrl}/oauth/authorize` while the server
  * exchanged at `${authUrl}/api/oauth/token`, and `.env.example` shipped a full
@@ -72,7 +73,7 @@ export interface OAuthEndpoints {
 
 /** Derive every provider endpoint from the one configured origin. */
 export function oauthEndpoints(authOrigin: string): OAuthEndpoints {
-  const origin = assertBareOrigin(authOrigin, "VITE_KIMI_AUTH_URL");
+  const origin = assertBareOrigin(authOrigin, "KIMI_AUTH_URL");
   return {
     authorizeUrl: `${origin}${OAuthPaths.authorize}`,
     tokenUrl: `${origin}${OAuthPaths.token}`,

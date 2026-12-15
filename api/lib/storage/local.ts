@@ -51,7 +51,7 @@ interface TokenClaims {
 
 function sign(claims: TokenClaims): string {
   const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
-  const mac = createHmac("sha256", env.JWT_SECRET).update(payload).digest("base64url");
+  const mac = createHmac("sha256", env.SESSION_SECRET).update(payload).digest("base64url");
   return `${payload}.${mac}`;
 }
 
@@ -60,7 +60,7 @@ export function verifyStorageToken(token: string, op: "put" | "get"): TokenClaim
   const [payload, supplied] = token.split(".");
   if (!payload || !supplied) return undefined;
 
-  const expected = createHmac("sha256", env.JWT_SECRET).update(payload).digest("base64url");
+  const expected = createHmac("sha256", env.SESSION_SECRET).update(payload).digest("base64url");
   const a = Buffer.from(supplied);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return undefined;
