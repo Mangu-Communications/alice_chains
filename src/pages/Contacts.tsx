@@ -55,7 +55,7 @@ export default function Contacts() {
 
   const addContactMutation = trpc.contact.add.useMutation({
     onSuccess: () => {
-      toast.success("Contact request sent");
+      toast.success(t("toast.contactRequestSent"));
       setSearchUserQuery("");
       refetchPending();
     },
@@ -66,7 +66,7 @@ export default function Contacts() {
 
   const acceptContactMutation = trpc.contact.accept.useMutation({
     onSuccess: () => {
-      toast.success("Contact request accepted");
+      toast.success(t("toast.contactAccepted"));
       refetchContacts();
       refetchPending();
     },
@@ -74,7 +74,7 @@ export default function Contacts() {
 
   const removeContactMutation = trpc.contact.remove.useMutation({
     onSuccess: () => {
-      toast.success("Contact removed");
+      toast.success(t("toast.contactRemoved"));
       refetchContacts();
     },
   });
@@ -86,7 +86,7 @@ export default function Contacts() {
       } else {
         // Refetch conversations and navigate
         utils.conversation.list.invalidate();
-        toast.success("Conversation created");
+        toast.success(t("toast.conversationCreated"));
       }
     },
   });
@@ -109,24 +109,24 @@ export default function Contacts() {
         </Button>
         <div className="flex items-center gap-3 flex-1">
           <Users className="w-5 h-5 text-primary" />
-          <h1 className="font-bold text-lg">Contacts</h1>
+          <h1 className="font-bold text-lg">{t("contacts.title")}</h1>
         </div>
         <Dialog open={addContactOpen} onOpenChange={setAddContactOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">
               <UserPlus className="w-4 h-4" />
-              Add Contact
+              {t("contacts.addContact")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Add a Contact</DialogTitle>
+              <DialogTitle>{t("contacts.addContactTitle")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name or email..."
+                  placeholder={t("contacts.searchByNameOrEmail")}
                   aria-label={t("a11y.searchUsers")}
                   className="pl-9"
                   value={searchUserQuery}
@@ -156,7 +156,7 @@ export default function Contacts() {
                             {foundUser.name}
                           </p>
                           <p className="text-xs text-muted-foreground truncate">
-                            {isContact ? "Already a contact" : "Not in your contacts"}
+                            {isContact ? t("contacts.alreadyContact") : t("contacts.notInContacts")}
                           </p>
                         </div>
                         {isContact ? (
@@ -164,14 +164,14 @@ export default function Contacts() {
                             variant="ghost"
                             size="sm"
                             disabled
-                            aria-label={`${foundUser.name} is already a contact`}
+                            aria-label={t("a11y.alreadyContact", foundUser.name ?? "")}
                           >
                             <UserCheck className="w-4 h-4" />
                           </Button>
                         ) : (
                           <Button
                             size="sm"
-                            aria-label={`Send a contact request to ${foundUser.name}`}
+                            aria-label={t("a11y.sendContactRequest", foundUser.name ?? "")}
                             onClick={() =>
                               addContactMutation.mutate({
                                 contactUserId: foundUser.id,
@@ -189,7 +189,7 @@ export default function Contacts() {
                   {userQueryIsSearchable && searchUsersQuery.isPending && (
                     <div className="text-center py-8 text-muted-foreground">
                       <Spinner className="w-6 h-6 mx-auto mb-3" />
-                      <p className="text-sm">Searching…</p>
+                      <p className="text-sm">{t("contacts.searching")}</p>
                     </div>
                   )}
 
@@ -205,7 +205,7 @@ export default function Contacts() {
                     searchUsersQuery.data.length === 0 && (
                       <div className="text-center py-8 text-muted-foreground">
                         <Search className="w-10 h-10 mx-auto mb-3 opacity-40" />
-                        <p className="text-sm">No users found</p>
+                        <p className="text-sm">{t("contacts.noUsersFound")}</p>
                       </div>
                     )}
 
@@ -213,7 +213,7 @@ export default function Contacts() {
                     <div className="text-center py-8 text-muted-foreground">
                       <Search className="w-10 h-10 mx-auto mb-3 opacity-40" />
                       <p className="text-sm">
-                        Type at least {MIN_USER_SEARCH_LENGTH} characters to search
+                        {t("search.prompt", MIN_USER_SEARCH_LENGTH)}
                       </p>
                     </div>
                   )}
@@ -230,7 +230,7 @@ export default function Contacts() {
           <TabsList className="w-full">
             <TabsTrigger value="contacts" className="flex-1 gap-2">
               <Users className="w-4 h-4" />
-              My Contacts
+              {t("contacts.myContacts")}
               {contacts && contacts.length > 0 && (
                 <span className="text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded-full">
                   {contacts.length}
@@ -239,7 +239,7 @@ export default function Contacts() {
             </TabsTrigger>
             <TabsTrigger value="pending" className="flex-1 gap-2">
               <Clock className="w-4 h-4" />
-              Pending
+              {t("contacts.pending")}
               {pendingRequests && pendingRequests.length > 0 && (
                 <span className="text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded-full">
                   {pendingRequests.length}
@@ -254,7 +254,7 @@ export default function Contacts() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Search contacts..."
+                placeholder={t("contacts.searchContacts")}
                 className="pl-9 bg-secondary/50 border-0"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -306,7 +306,7 @@ export default function Contacts() {
                         onClick={() =>
                           handleStartChat(contact.contactUserId)
                         }
-                        title="Start chat"
+                        title={t("contacts.startChat")}
                       >
                         <MessageCircle className="w-4 h-4 text-primary" />
                       </Button>
@@ -323,7 +323,7 @@ export default function Contacts() {
                             contactUserId: contact.contactUserId,
                           })
                         }
-                        title="Remove contact"
+                        title={t("contacts.removeContact")}
                       >
                         <X className="w-4 h-4 text-destructive" />
                       </Button>
@@ -334,9 +334,9 @@ export default function Contacts() {
               {contacts?.length === 0 && (
                 <div className="text-center py-16 text-muted-foreground">
                   <Users className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p className="text-lg font-medium mb-1">No contacts yet</p>
+                  <p className="text-lg font-medium mb-1">{t("contacts.noContacts")}</p>
                   <p className="text-sm mb-4">
-                    Add contacts to start messaging
+                    {t("contacts.noContactsHint")}
                   </p>
                   <Button
                     variant="outline"
@@ -344,7 +344,7 @@ export default function Contacts() {
                     className="gap-2"
                   >
                     <UserPlus className="w-4 h-4" />
-                    Add Contact
+                    {t("contacts.addContact")}
                   </Button>
                 </div>
               )}
@@ -371,7 +371,7 @@ export default function Contacts() {
                       {request.contactName}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      wants to add you as a contact
+                      {t("contacts.pendingRequest")}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -401,7 +401,7 @@ export default function Contacts() {
                       className="gap-1"
                     >
                       <Check className="w-4 h-4" />
-                      Accept
+                      {t("contacts.accept")}
                     </Button>
                   </div>
                 </div>
@@ -410,9 +410,9 @@ export default function Contacts() {
               {pendingRequests?.length === 0 && (
                 <div className="text-center py-16 text-muted-foreground">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p className="text-lg font-medium">No pending requests</p>
+                  <p className="text-lg font-medium">{t("contacts.noPending")}</p>
                   <p className="text-sm">
-                    When someone adds you, requests will appear here
+                    {t("contacts.noPendingHint")}
                   </p>
                 </div>
               )}

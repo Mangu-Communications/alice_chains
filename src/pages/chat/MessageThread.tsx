@@ -279,7 +279,7 @@ export function MessageThread({
                           onClick={onSubmitEdit}
                           disabled={editPending}
                         >
-                          {editPending ? "Saving…" : "Save"}
+                          {editPending ? t("thread.saving") : t("thread.save")}
                         </Button>
                         <Button
                           size="sm"
@@ -288,10 +288,10 @@ export function MessageThread({
                           onClick={onCancelEdit}
                           disabled={editPending}
                         >
-                          Cancel
+                          {t("thread.cancel")}
                         </Button>
                         <span className="text-[10px] opacity-60">
-                          Enter to save · Esc to cancel
+                          {t("thread.editHint")}
                         </span>
                       </div>
                     </div>
@@ -313,7 +313,7 @@ export function MessageThread({
                             disabled={aliceDecisionPending}
                             onClick={() => onAliceDecision(msg.id, "admit")}
                           >
-                            Admit Alice
+                            {t("thread.admitAlice")}
                           </Button>
                           <Button
                             type="button"
@@ -323,7 +323,7 @@ export function MessageThread({
                             disabled={aliceDecisionPending}
                             onClick={() => onAliceDecision(msg.id, "decline")}
                           >
-                            Decline
+                            {t("thread.declineAlice")}
                           </Button>
                         </div>
                       ) : null}
@@ -405,7 +405,7 @@ export function MessageThread({
                             onClick={() => onStartEdit(msg.id, msg.content)}
                           >
                             <Pencil className="w-3.5 h-3.5" />
-                            Edit
+                            {t("thread.edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="gap-2 text-destructive"
@@ -413,7 +413,7 @@ export function MessageThread({
                             disabled={pendingDeleteId === msg.id}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                            {pendingDeleteId === msg.id ? "Deleting…" : "Delete"}
+                            {pendingDeleteId === msg.id ? t("thread.deleting") : t("thread.delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

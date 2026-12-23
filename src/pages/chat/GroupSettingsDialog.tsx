@@ -115,15 +115,15 @@ export function GroupSettingsDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>Group settings</DialogTitle>
+          <DialogTitle>{t("group.settings")}</DialogTitle>
           <DialogDescription>
-            Change the name, members, or leave. Escape closes this dialog.
+            {t("group.settingsDescription")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
           <div className="space-y-2">
             <label htmlFor="group-name" className="text-sm font-medium">
-              Name
+              {t("group.nameLabel")}
             </label>
             <div className="flex gap-2">
               <Input
@@ -133,18 +133,18 @@ export function GroupSettingsDialog({
                 onChange={(e) => onNameDraftChange(e.target.value)}
                 maxLength={100}
                 disabled={!isOwner}
-                placeholder="Group name"
+                placeholder={t("group.namePlaceholder")}
               />
               <Button
                 onClick={() => conversationId && onRename(nameDraft.trim())}
                 disabled={renameSaveDisabled(isOwner, renamePending, nameDraft, groupName)}
               >
-                {renamePending ? "Saving…" : "Save"}
+                {renamePending ? t("group.saving") : t("group.save")}
               </Button>
             </div>
             {!isOwner && (
               <p className="text-xs text-muted-foreground">
-                Only the group owner can change these.
+                {t("group.onlyOwnerCanChange")}
               </p>
             )}
           </div>
@@ -176,7 +176,7 @@ export function GroupSettingsDialog({
                       </Avatar>
                     )}
                     <span className="flex-1 text-sm truncate">
-                      {p.userName || "Unknown"}
+                      {p.userName || t("group.unknown")}
                       {aliceMember && (
                         <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                           {ALICE_AI_BADGE}
@@ -184,7 +184,7 @@ export function GroupSettingsDialog({
                       )}
                       {p.userId === ownerId && (
                         <span className="ml-1.5 text-[10px] text-muted-foreground">
-                          owner
+                          {t("group.owner")}
                         </span>
                       )}
                     </span>
@@ -197,7 +197,7 @@ export function GroupSettingsDialog({
                           onClick={() => conversationId && onTransfer(p.userId)}
                           disabled={transferPending}
                         >
-                          Make owner
+                          {t("group.makeOwner")}
                         </Button>
                         <Button
                           variant="ghost"
@@ -220,10 +220,10 @@ export function GroupSettingsDialog({
 
           {isOwner && (
             <div className="space-y-2">
-              <p className="text-sm font-medium">Add a contact</p>
+              <p className="text-sm font-medium">{t("group.addContact")}</p>
               {contactsNotInGroup.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
-                  Everyone in your contacts is already here.
+                  {t("group.allContactsHere")}
                 </p>
               ) : (
                 <ScrollArea className="max-h-40">
@@ -234,7 +234,7 @@ export function GroupSettingsDialog({
                         className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-secondary/50"
                       >
                         <span className="flex-1 text-sm truncate">
-                          {c.contactName || "Unknown"}
+                          {c.contactName || t("group.unknown")}
                         </span>
                         <Button
                           variant="ghost"
@@ -243,7 +243,7 @@ export function GroupSettingsDialog({
                           onClick={() => conversationId && onAdd(c.contactUserId)}
                           disabled={addPending}
                         >
-                          Add
+                          {t("group.add")}
                         </Button>
                       </li>
                     ))}
@@ -255,7 +255,7 @@ export function GroupSettingsDialog({
 
           {aliceAction !== "none" && (
             <div className="space-y-2 pt-2 border-t border-border">
-              <p className="text-sm font-medium">Alice</p>
+              <p className="text-sm font-medium">{t("group.alice")}</p>
               {aliceAction === "remove" ? (
                 <Button
                   variant="outline"
@@ -263,7 +263,7 @@ export function GroupSettingsDialog({
                   onClick={() => conversationId && onRemoveAlice()}
                   disabled={aliceActionPending}
                 >
-                  {aliceActionPending ? "Removing Alice…" : "Remove Alice"}
+                  {aliceActionPending ? t("group.removingAlice") : t("group.removeAlice")}
                 </Button>
               ) : (
                 <Button
@@ -272,11 +272,11 @@ export function GroupSettingsDialog({
                   onClick={() => conversationId && onReinviteAlice()}
                   disabled={aliceActionPending}
                 >
-                  {aliceActionPending ? "Re-inviting Alice…" : "Re-invite Alice"}
+                  {aliceActionPending ? t("group.reinvitingAlice") : t("group.reinviteAlice")}
                 </Button>
               )}
               <p className="text-xs text-muted-foreground">
-                Removing Alice keeps this conversation AI-free until an admin re-invites her.
+                {t("group.aliceRemoveHint")}
               </p>
             </div>
           )}
@@ -289,11 +289,11 @@ export function GroupSettingsDialog({
               disabled={leavePending}
             >
               <LogOut className="w-4 h-4" />
-              {leavePending ? "Leaving…" : "Leave group"}
+              {leavePending ? t("group.leaving") : t("group.leaveGroup")}
             </Button>
             {showLeaveTransferHint(isOwner, members.length) && (
               <p className="text-xs text-muted-foreground px-3">
-                Transfer ownership to someone else before you can leave.
+                {t("group.transferFirst")}
               </p>
             )}
           </div>

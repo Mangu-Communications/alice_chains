@@ -257,7 +257,7 @@ export default function Chat() {
 
   const blockUser = trpc.contact.block.useMutation({
     onSuccess: () => {
-      toast.success("Blocked. They can no longer message you.");
+      toast.success(t("toast.blocked"));
       refetchBlocked();
       refetchConversations();
     },
@@ -266,7 +266,7 @@ export default function Chat() {
 
   const unblockUser = trpc.contact.unblock.useMutation({
     onSuccess: () => {
-      toast.success("Unblocked.");
+      toast.success(t("toast.unblocked"));
       refetchBlocked();
       refetchConversations();
     },
@@ -299,11 +299,11 @@ export default function Chat() {
       const file = files[0];
 
       if (!isAllowedMimeType(file.type)) {
-        toast.error(`${file.type || "That file type"} cannot be attached.`);
+        toast.error(t("toast.fileTypeError", file.type || "That file type"));
         return;
       }
       if (file.size > MAX_ATTACHMENT_BYTES) {
-        toast.error(`Files must be ${formatBytes(MAX_ATTACHMENT_BYTES)} or smaller.`);
+        toast.error(t("toast.fileSizeError", formatBytes(MAX_ATTACHMENT_BYTES)));
         return;
       }
 
@@ -323,7 +323,7 @@ export default function Chat() {
           headers: target.headers,
           body: file,
         });
-        if (!put.ok) throw new Error("The upload failed. Please try again.");
+        if (!put.ok) throw new Error(t("toast.uploadRetry"));
 
         await completeUpload.mutateAsync({ attachmentId: target.attachmentId });
 
@@ -339,7 +339,7 @@ export default function Chat() {
         setMessageInput("");
         setReplyingTo(null);
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "The upload failed.");
+        toast.error(error instanceof Error ? error.message : t("toast.uploadFailed"));
       } finally {
         setUploading(false);
         if (fileInputRef.current) fileInputRef.current.value = "";
@@ -364,26 +364,26 @@ export default function Chat() {
   const renameGroup = trpc.conversation.rename.useMutation({
     onSuccess: () => {
       setGroupDialogOpen(false);
-      afterGroupChange("Group renamed")();
+      afterGroupChange(t("toast.groupRenamed"))();
     },
     onError: onGroupError,
   });
   const addParticipants = trpc.conversation.addParticipants.useMutation({
-    onSuccess: afterGroupChange("Member added"),
+    onSuccess: afterGroupChange(t("toast.memberAdded")),
     onError: onGroupError,
   });
   const removeParticipant = trpc.conversation.removeParticipant.useMutation({
-    onSuccess: afterGroupChange("Member removed"),
+    onSuccess: afterGroupChange(t("toast.memberRemoved")),
     onError: onGroupError,
   });
   const transferOwnership = trpc.conversation.transferOwnership.useMutation({
-    onSuccess: afterGroupChange("Ownership transferred"),
+    onSuccess: afterGroupChange(t("toast.ownershipTransferred")),
     onError: onGroupError,
   });
   const leaveGroup = trpc.conversation.leave.useMutation({
     onSuccess: () => {
       setGroupDialogOpen(false);
-      toast.success("You left the group");
+      toast.success(t("toast.leftGroup"));
       setSearchParams({});
       refetchConversations();
     },
@@ -418,14 +418,14 @@ export default function Chat() {
   };
   const removeAlice = trpc.conversation.removeAlice.useMutation({
     onSuccess: () => {
-      toast.success("Alice removed");
+      toast.success(t("toast.aliceRemoved"));
       void refreshAliceRoom();
     },
     onError: onGroupError,
   });
   const reinviteAlice = trpc.conversation.reinviteAlice.useMutation({
     onSuccess: () => {
-      toast.success("Alice can be admitted again");
+      toast.success(t("toast.aliceCanReturn"));
       void refreshAliceRoom();
     },
     onError: onGroupError,
@@ -456,7 +456,7 @@ export default function Chat() {
     const content = editDraft.trim();
     if (!editingMessageId) return;
     if (!content) {
-      toast.error("A message cannot be empty. Delete it instead.");
+      toast.error(t("toast.emptyMessage"));
       return;
     }
     editMessage.mutate({ messageId: editingMessageId, content });
@@ -528,7 +528,7 @@ export default function Chat() {
     // clears and the message simply never appears.
     const cleanupRateLimited = socket.socket?.on("rateLimited", (data: { retryAfterMs: number }) => {
       toast.error(
-        `You are sending too fast. Try again in ${Math.ceil(data.retryAfterMs / 1000)}s.`
+        t("toast.rateLimited", Math.ceil(data.retryAfterMs / 1000))
       );
     });
     void cleanupRateLimited;
@@ -708,7 +708,7 @@ export default function Chat() {
 
     const dropped = outboxRef.current.drain();
     for (const entry of dropped) {
-      toast.error(`Could not send "${entry.content.slice(0, 40)}". Please try again.`);
+      toast.error(t("toast.sendFailed", entry.content.slice(0, 40)));
     }
 
     for (const entry of outboxRef.current.takeForReplay()) {
@@ -979,7 +979,7 @@ export default function Chat() {
                         })
                       }
                     >
-                      {activeConversation.notifyLevel === "all" ? "✓ " : ""}All messages
+                      {activeConversation.notifyLevel === "all" ? "✓ " : ""}{t("menu.allMessages")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={setNotifyLevel.isPending}
@@ -990,7 +990,7 @@ export default function Chat() {
                         })
                       }
                     >
-                      {activeConversation.notifyLevel === "mentions" ? "✓ " : ""}Mentions only
+                      {activeConversation.notifyLevel === "mentions" ? "✓ " : ""}{t("menu.mentionsOnly")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={setNotifyLevel.isPending}
@@ -1001,7 +1001,7 @@ export default function Chat() {
                         })
                       }
                     >
-                      {activeConversation.notifyLevel === "off" ? "✓ " : ""}Notifications off
+                      {activeConversation.notifyLevel === "off" ? "✓ " : ""}{t("menu.notificationsOff")}
                     </DropdownMenuItem>
                     {isGroup && (
                       <DropdownMenuItem
@@ -1012,7 +1012,7 @@ export default function Chat() {
                         className="gap-2"
                       >
                         <Users className="w-4 h-4" />
-                        Group settings
+                        {t("menu.groupSettings")}
                       </DropdownMenuItem>
                     )}
                     {otherMemberId !== null &&
@@ -1023,7 +1023,7 @@ export default function Chat() {
                           }
                           disabled={unblockUser.isPending}
                         >
-                          {unblockUser.isPending ? "Unblocking…" : "Unblock"}
+                          {unblockUser.isPending ? t("menu.unblocking") : t("menu.unblock")}
                         </DropdownMenuItem>
                       ) : (
                         <DropdownMenuItem
@@ -1033,7 +1033,7 @@ export default function Chat() {
                           }
                           disabled={blockUser.isPending}
                         >
-                          {blockUser.isPending ? "Blocking…" : "Block user"}
+                          {blockUser.isPending ? t("menu.blocking") : t("menu.blockUser")}
                         </DropdownMenuItem>
                       ))}
                     <DropdownMenuItem
@@ -1041,7 +1041,7 @@ export default function Chat() {
                       className="gap-2"
                     >
                       <Users className="w-4 h-4" />
-                      Manage contacts
+                      {t("menu.manageContacts")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -1147,13 +1147,13 @@ export default function Chat() {
                           >
                             <div className="flex items-baseline justify-between gap-2">
                               <span className="text-xs font-medium truncate">
-                                {result.senderName || "Unknown"}
+                                {result.senderName || t("search.unknownSender")}
                                 {searchEverywhere && (
                                   <span className="text-muted-foreground font-normal">
                                     {" · "}
                                     {result.conversationType === "group"
-                                      ? result.conversationName || "Group"
-                                      : "Direct"}
+                                      ? result.conversationName || t("search.typeGroup")
+                                      : t("search.typeDirect")}
                                   </span>
                                 )}
                               </span>
@@ -1193,7 +1193,7 @@ export default function Chat() {
                 setReplyingTo({
                   id: msg.id,
                   content: msg.content,
-                  senderName: msg.isMine ? "You" : msg.senderName,
+                  senderName: msg.isMine ? t("thread.replyYou") : msg.senderName,
                 })
               }
               onReact={(messageId, emoji) => react.mutate({ messageId, emoji })}
@@ -1319,18 +1319,17 @@ export default function Chat() {
                 <MessageCircle className="w-10 h-10 text-primary/70" />
               </div>
               <h2 className="text-xl font-bold mb-2">
-                Welcome to Alice Chains
+                {t("empty.welcome")}
               </h2>
               <p className="text-sm text-muted-foreground mb-6">
-                Select a conversation from the sidebar or add contacts to start
-                messaging.
+                {t("empty.selectConversation")}
               </p>
               <Button
                 onClick={() => navigate("/contacts")}
                 className="gap-2"
               >
                 <Users className="w-4 h-4" />
-                Go to Contacts
+                {t("action.goToContacts")}
               </Button>
             </div>
           </div>

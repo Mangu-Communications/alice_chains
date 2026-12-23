@@ -50,6 +50,73 @@ describe("the message catalogue (S-20)", () => {
   });
 });
 
+describe("display-string migration (S-20a)", () => {
+  // Every prefix added by the S-20a sweep must exist in the catalogue.
+  const prefixes = [
+    "toast.", "menu.", "search.", "contacts.", "sidebar.",
+    "group.", "thread.", "empty.", "action.",
+  ];
+
+  it("has at least one key for every prefix migrated in S-20a", () => {
+    const keys = Object.keys(en);
+    for (const prefix of prefixes) {
+      const matching = keys.filter((k) => k.startsWith(prefix));
+      expect(matching.length, `no keys for prefix "${prefix}"`).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers all toast keys used in Chat.tsx and Contacts.tsx", () => {
+    const toastKeys = [
+      "toast.blocked", "toast.unblocked", "toast.fileTypeError",
+      "toast.fileSizeError", "toast.uploadRetry", "toast.uploadFailed",
+      "toast.groupRenamed", "toast.memberAdded", "toast.memberRemoved",
+      "toast.ownershipTransferred", "toast.leftGroup", "toast.aliceRemoved",
+      "toast.aliceCanReturn", "toast.emptyMessage", "toast.rateLimited",
+      "toast.sendFailed", "toast.contactRequestSent", "toast.contactAccepted",
+      "toast.contactRemoved", "toast.conversationCreated",
+    ];
+    for (const key of toastKeys) {
+      expect(en, `missing key "${key}"`).toHaveProperty(key);
+    }
+  });
+
+  it("covers all menu, search, contacts, sidebar, group, thread, empty, and action keys", () => {
+    const keys = [
+      "menu.allMessages", "menu.mentionsOnly", "menu.notificationsOff",
+      "menu.groupSettings", "menu.unblocking", "menu.unblock",
+      "menu.blocking", "menu.blockUser", "menu.manageContacts",
+      "menu.settings", "menu.addContact", "menu.signOut",
+      "search.unknownSender", "search.typeGroup", "search.typeDirect",
+      "contacts.title", "contacts.addContact", "contacts.addContactTitle",
+      "contacts.searchByNameOrEmail", "contacts.searchContacts",
+      "contacts.alreadyContact", "contacts.notInContacts",
+      "contacts.searching", "contacts.noUsersFound",
+      "contacts.myContacts", "contacts.pending", "contacts.startChat",
+      "contacts.removeContact", "contacts.noContacts", "contacts.noContactsHint",
+      "contacts.pendingRequest", "contacts.accept",
+      "contacts.noPending", "contacts.noPendingHint",
+      "sidebar.searchConversations", "sidebar.contacts",
+      "sidebar.notificationsBlocked", "sidebar.notificationsWorking",
+      "sidebar.turnOffNotifications", "sidebar.turnOnNotifications",
+      "group.settings", "group.settingsDescription", "group.nameLabel",
+      "group.namePlaceholder", "group.saving", "group.save",
+      "group.onlyOwnerCanChange", "group.unknown", "group.owner",
+      "group.makeOwner", "group.addContact", "group.allContactsHere",
+      "group.add", "group.alice", "group.removingAlice", "group.removeAlice",
+      "group.reinvitingAlice", "group.reinviteAlice", "group.aliceRemoveHint",
+      "group.leaving", "group.leaveGroup", "group.transferFirst",
+      "thread.saving", "thread.save", "thread.cancel", "thread.editHint",
+      "thread.edit", "thread.deleting", "thread.delete",
+      "thread.admitAlice", "thread.declineAlice", "thread.replyYou",
+      "empty.welcome", "empty.selectConversation",
+      "action.goToContacts",
+    ];
+    for (const key of keys) {
+      expect(en, `missing key "${key}"`).toHaveProperty(key);
+    }
+  });
+});
+
 describe("locale-aware formatting (S-20)", () => {
   const noon = new Date("2026-08-25T12:34:56Z");
 
