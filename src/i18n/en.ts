@@ -147,6 +147,124 @@ export const en = {
     "That message is further back than the part of the conversation loaded here.",
   "thread.loadOlder": "Load older messages",
   "thread.loadingOlder": "Loading older messages",
+  "thread.saving": "Saving…",
+  "thread.save": "Save",
+  "thread.cancel": "Cancel",
+  "thread.editHint": "Enter to save · Esc to cancel",
+  "thread.edit": "Edit",
+  "thread.deleting": "Deleting…",
+  "thread.delete": "Delete",
+  "thread.admitAlice": "Admit Alice",
+  "thread.declineAlice": "Decline",
+  "thread.replyYou": "You",
+
+  // ── Toast messages ────────────────────────────────────────────────────
+  "toast.blocked": "Blocked. They can no longer message you.",
+  "toast.unblocked": "Unblocked.",
+  "toast.fileTypeError": (type: string) => `${type} cannot be attached.`,
+  "toast.fileSizeError": (max: string) => `Files must be ${max} or smaller.`,
+  "toast.uploadRetry": "The upload failed. Please try again.",
+  "toast.uploadFailed": "The upload failed.",
+  "toast.groupRenamed": "Group renamed",
+  "toast.memberAdded": "Member added",
+  "toast.memberRemoved": "Member removed",
+  "toast.ownershipTransferred": "Ownership transferred",
+  "toast.leftGroup": "You left the group",
+  "toast.aliceRemoved": "Alice removed",
+  "toast.aliceCanReturn": "Alice can be admitted again",
+  "toast.emptyMessage": "A message cannot be empty. Delete it instead.",
+  "toast.rateLimited": (seconds: number) =>
+    `You are sending too fast. Try again in ${seconds}s.`,
+  "toast.sendFailed": (excerpt: string) =>
+    `Could not send "${excerpt}". Please try again.`,
+  "toast.contactRequestSent": "Contact request sent",
+  "toast.contactAccepted": "Contact request accepted",
+  "toast.contactRemoved": "Contact removed",
+  "toast.conversationCreated": "Conversation created",
+
+  // ── Menu and action labels ────────────────────────────────────────────
+  "menu.allMessages": "All messages",
+  "menu.mentionsOnly": "Mentions only",
+  "menu.notificationsOff": "Notifications off",
+  "menu.groupSettings": "Group settings",
+  "menu.unblocking": "Unblocking…",
+  "menu.unblock": "Unblock",
+  "menu.blocking": "Blocking…",
+  "menu.blockUser": "Block user",
+  "menu.manageContacts": "Manage contacts",
+  "menu.settings": "Settings",
+  "menu.addContact": "Add Contact",
+  "menu.signOut": "Sign Out",
+
+  // ── Search results ────────────────────────────────────────────────────
+  "search.unknownSender": "Unknown",
+  "search.typeGroup": "Group",
+  "search.typeDirect": "Direct",
+
+  // ── Contacts page ─────────────────────────────────────────────────────
+  "contacts.title": "Contacts",
+  "contacts.addContact": "Add Contact",
+  "contacts.addContactTitle": "Add a Contact",
+  "contacts.searchByNameOrEmail": "Search by name or email...",
+  "contacts.searchContacts": "Search contacts...",
+  "contacts.alreadyContact": "Already a contact",
+  "contacts.notInContacts": "Not in your contacts",
+  "contacts.searching": "Searching…",
+  "contacts.noUsersFound": "No users found",
+  "contacts.myContacts": "My Contacts",
+  "contacts.pending": "Pending",
+  "contacts.startChat": "Start chat",
+  "contacts.removeContact": "Remove contact",
+  "contacts.noContacts": "No contacts yet",
+  "contacts.noContactsHint": "Add contacts to start messaging",
+  "contacts.pendingRequest": "wants to add you as a contact",
+  "contacts.accept": "Accept",
+  "contacts.noPending": "No pending requests",
+  "contacts.noPendingHint": "When someone adds you, requests will appear here",
+  "a11y.alreadyContact": (name: string) => `${name} is already a contact`,
+  "a11y.sendContactRequest": (name: string) =>
+    `Send a contact request to ${name}`,
+
+  // ── Sidebar ───────────────────────────────────────────────────────────
+  "sidebar.searchConversations": "Search conversations...",
+  "sidebar.contacts": "Contacts",
+  "sidebar.notificationsBlocked": "Notifications blocked",
+  "sidebar.notificationsWorking": "Working…",
+  "sidebar.turnOffNotifications": "Turn off notifications",
+  "sidebar.turnOnNotifications": "Turn on notifications",
+
+  // ── Group settings dialog ─────────────────────────────────────────────
+  "group.settings": "Group settings",
+  "group.settingsDescription":
+    "Change the name, members, or leave. Escape closes this dialog.",
+  "group.nameLabel": "Name",
+  "group.namePlaceholder": "Group name",
+  "group.saving": "Saving…",
+  "group.save": "Save",
+  "group.onlyOwnerCanChange": "Only the group owner can change these.",
+  "group.unknown": "Unknown",
+  "group.owner": "owner",
+  "group.makeOwner": "Make owner",
+  "group.addContact": "Add a contact",
+  "group.allContactsHere": "Everyone in your contacts is already here.",
+  "group.add": "Add",
+  "group.alice": "Alice",
+  "group.removingAlice": "Removing Alice…",
+  "group.removeAlice": "Remove Alice",
+  "group.reinvitingAlice": "Re-inviting Alice…",
+  "group.reinviteAlice": "Re-invite Alice",
+  "group.aliceRemoveHint":
+    "Removing Alice keeps this conversation AI-free until an admin re-invites her.",
+  "group.leaving": "Leaving…",
+  "group.leaveGroup": "Leave group",
+  "group.transferFirst":
+    "Transfer ownership to someone else before you can leave.",
+
+  // ── Empty state (no active conversation) ──────────────────────────────
+  "empty.welcome": "Welcome to Alice Chains",
+  "empty.selectConversation":
+    "Select a conversation from the sidebar or add contacts to start messaging.",
+  "action.goToContacts": "Go to Contacts",
 } as const;
 
 export type MessageKey = keyof typeof en;

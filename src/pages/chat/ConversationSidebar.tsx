@@ -129,7 +129,7 @@ export function ConversationSidebar({
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search conversations..."
+            placeholder={t("sidebar.searchConversations")}
             className="pl-9 bg-secondary/50 border-0"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
@@ -267,7 +267,7 @@ export function ConversationSidebar({
             onClick={() => onOpenContacts()}
           >
             <Users className="w-4 h-4" />
-            Contacts
+            {t("sidebar.contacts")}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -286,14 +286,14 @@ export function ConversationSidebar({
                 className="gap-2"
               >
                 <Settings className="w-4 h-4" />
-                Settings
+                {t("menu.settings")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => onOpenContacts()}
                 className="gap-2"
               >
                 <UserPlus className="w-4 h-4" />
-                Add Contact
+                {t("menu.addContact")}
               </DropdownMenuItem>
               {push.available && (
                 <DropdownMenuItem
@@ -307,17 +307,17 @@ export function ConversationSidebar({
                     <Bell className="w-4 h-4" />
                   )}
                   {push.permission === "denied"
-                    ? "Notifications blocked"
+                    ? t("sidebar.notificationsBlocked")
                     : push.busy
-                      ? "Working…"
+                      ? t("sidebar.notificationsWorking")
                       : push.subscribed
-                        ? "Turn off notifications"
-                        : "Turn on notifications"}
+                        ? t("sidebar.turnOffNotifications")
+                        : t("sidebar.turnOnNotifications")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={onLogout} className="gap-2 text-destructive">
                 <LogOut className="w-4 h-4" />
-                Sign Out
+                {t("menu.signOut")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
