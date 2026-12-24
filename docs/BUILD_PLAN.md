@@ -31,7 +31,7 @@ Work **one task at a time, in wave order**. Do not start a task whose dependenci
 ## 2. Environment setup (do this once)
 
 ```bash
-git clone https://github.com/Mangu-Platforms/alice_chains.git && cd alice_chains
+git clone https://github.com/Mangu-Communications/alice_chains.git && cd alice_chains
 cp .env.example .env          # then fill in the OAuth values
 npm ci                        # lockfile is committed; do not use `npm install`
 docker compose up -d db       # MySQL 8.4 on :3306

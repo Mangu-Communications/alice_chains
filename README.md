@@ -8,7 +8,7 @@ Shipping name: **Alisons**. Codebase name until the one-cut rename: Alice Chains
 
 React 19 · tRPC v11 · Hono · Drizzle ORM · MySQL 8 · Socket.IO 4 · TypeScript
 
-[![CI](https://github.com/Mangu-Platforms/alice_chains/actions/workflows/ci.yml/badge.svg)](https://github.com/Mangu-Platforms/alice_chains/actions/workflows/ci.yml)
+[![CI](https://github.com/Mangu-Communications/alice_chains/actions/workflows/ci.yml/badge.svg)](https://github.com/Mangu-Communications/alice_chains/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-informational.svg)](LICENSE)
 
 </div>
@@ -24,7 +24,7 @@ It is a **Phase 1–2 platform under active stabilization**. The messaging core 
 ## Quick start
 
 ```bash
-git clone https://github.com/Mangu-Platforms/alice_chains.git
+git clone https://github.com/Mangu-Communications/alice_chains.git
 cd alice_chains
 ./scripts/dev.sh              # client → http://localhost:3000, API → :3001
 ```
@@ -34,7 +34,7 @@ generated secrets if you have none, installs from the lockfile, brings MySQL up
 and waits for it to be genuinely ready, migrates, and starts both dev servers.
 It is idempotent. `SKIP_DB=1` uses a MySQL you already have.
 
-Then `npm run db:seed` for two demo accounts, a direct conversation and a
+Then `npm run db:seed` for three demo accounts, a direct conversation and a
 group — no OAuth provider needed.
 
 By hand, if you would rather see every step:

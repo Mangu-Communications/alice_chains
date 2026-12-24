@@ -7,7 +7,7 @@ Follow this top to bottom. It assumes you have never seen the repository. Every 
 ## 0. The short version
 
 ```bash
-git clone https://github.com/Mangu-Platforms/alice_chains.git
+git clone https://github.com/Mangu-Communications/alice_chains.git
 cd alice_chains
 ./scripts/dev.sh        # or: npm run dev:up
 ```
@@ -45,7 +45,7 @@ Check: `node -v` → `v22.x`, `docker compose version` → `v2.x`.
 ## 2. Clone and install
 
 ```bash
-git clone https://github.com/Mangu-Platforms/alice_chains.git
+git clone https://github.com/Mangu-Communications/alice_chains.git
 cd alice_chains
 npm ci
 ```
@@ -65,8 +65,8 @@ Then edit `.env`. `api/lib/env.ts` is the authoritative schema — it Zod-valida
 | Variable | Required | Meaning |
 |---|---|---|
 | `DATABASE_URL` | yes | MySQL connection string used by the mysql2 pool and by drizzle-kit. Matches the compose defaults out of the box: `mysql://alice:alice_pw@localhost:3306/alice_chains` |
-| `VITE_KIMI_AUTH_URL` | yes | The identity provider's **origin only** — scheme + host (+ port). No path, no query, no trailing slash. The app appends `/oauth/authorize`, `/api/oauth/token` and `/api/oauth/userinfo` itself. `VITE_`-prefixed, so Vite inlines it into the public client bundle: it is public, and must never hold a secret |
-| `VITE_APP_ID` | yes | OAuth `client_id`. Public by definition (RFC 6749) and likewise inlined into the bundle |
+| `VITE_KIMI_AUTH_URL` | yes | The identity provider's **origin only** — scheme + host (+ port). No path, no query, no trailing slash. The app appends `/oauth/authorize`, `/api/oauth/token` and `/api/oauth/userinfo` itself. Despite the `VITE_` prefix, these are read on the **server only** since S-4: the client builds no provider URL and links to `/api/oauth/login` instead. The prefix is historical — see backlog H-7 |
+| `VITE_APP_ID` | yes | OAuth `client_id`. Public by definition (RFC 6749). Read on the server only despite the `VITE_` prefix (see `VITE_KIMI_AUTH_URL` above) |
 | `APP_SECRET` | yes | OAuth **client secret**. Server-side only. Never rename it with a `VITE_` prefix |
 | `JWT_SECRET` | yes | Key that signs the session cookie. Historical name — sessions are HMAC-SHA256 signed cookies, not JWTs (a rename to `SESSION_SECRET` is planned). Generate with `openssl rand -base64 32` |
 | `PUBLIC_BASE_URL` | prod | The canonical origin users reach this deployment on, e.g. `http://localhost:3000` in dev. Required in production and behind any reverse proxy so the OAuth `redirect_uri` is identical on both legs of the exchange |
@@ -74,6 +74,8 @@ Then edit `.env`. `api/lib/env.ts` is the authoritative schema — it Zod-valida
 | `API_PORT` | no | Dev-only API port; must match the Vite proxy target. Default `3001` |
 | `NODE_ENV` | no | `development` \| `production` \| `test`. Default `development` |
 | `OWNER_UNION_ID` | no | Union id of the instance owner. Parsed but not yet used by any feature |
+
+The table above lists the variables needed for the core app. `.env.example` documents every variable the codebase reads, grouped by feature: attachment storage (`STORAGE_DRIVER`, `S3_*`), web push (`VAPID_*`), TURN relay (`TURN_*`), Alice AI assistant (`ALICE_*`), erasure email (`SMTP_*`), and test databases (`TEST_DATABASE_URL`, `ADMIN_DATABASE_URL`). All are optional — the app boots and works without them.
 
 > Rule: **never prefix a secret with `VITE_`.** Vite performs static text replacement on every `import.meta.env.VITE_*` at build time and the value is served to every visitor.
 
@@ -157,7 +159,7 @@ docker compose up
 
 That builds the image, starts MySQL, runs a one-shot `migrate` service that applies migrations and exits, then starts the app on **http://localhost:3000** in production mode (single process serving the client and the API).
 
-Compose reads `.env` and **requires** `VITE_KIMI_AUTH_URL`, `VITE_APP_ID`, `APP_SECRET` and `JWT_SECRET` to be set — it fails fast with a named error if any is missing. The two `VITE_*` values are also build args, because they are baked into the client bundle at build time: **changing either requires a rebuild** (`docker compose up --build`), not just a restart.
+Compose reads `.env` and **requires** `VITE_KIMI_AUTH_URL`, `VITE_APP_ID`, `APP_SECRET` and `JWT_SECRET` to be set — it fails fast with a named error if any is missing. Since S-4 no `VITE_*` values are build args: the client builds no provider URL, so one image runs against any OAuth environment. Changing these values only requires a restart, not a rebuild.
 
 ---
 
