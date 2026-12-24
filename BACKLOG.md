@@ -95,7 +95,7 @@ Work top to bottom. Do not start a task whose dependency is unmet. A task is don
 | **P-TOOL-3** | `/healthz` and `/readyz` (readiness touches MySQL) | P1 | ✅ Done — with S-15 |
 | **P-TOOL-4** | Structured logs with request id, no bodies, no secrets | P1 | ✅ Done — with S-15 |
 | **P-TOOL-5** | npm scripts for every operator task | P2 | Not started |
-| **P-TOOL-6** | Follow SETUP.md as a stranger; fix what fails | P1 | Not started |
+| **P-TOOL-6** | Follow SETUP.md as a stranger; fix what fails | P1 | ✅ Done — clone URL, env table accuracy, Docker §6, missing variable note, README seed count; guard test added |
 | **P-TOOL-7** | `.env.example` complete with generate-secret one-liner | P1 | ✅ Done — and guarded by `test/env-example.test.ts`, which fails in both directions |
 | **P-TOOL-8** | CI required checks documented in README | P2 | ✅ Done — with S-12 |
 | **P-TOOL-9** | `npm run db:seed` — demo data, dev-only guard | P1 | ✅ Done — three members, a DM, a group, and a printed session cookie for each so no OAuth provider is needed |
@@ -117,6 +117,7 @@ Work top to bottom. Do not start a task whose dependency is unmet. A task is don
 | **H-7** | `VITE_KIMI_AUTH_URL` and `VITE_APP_ID` are read on the server only — since S-4 the client builds no provider URL — so the `VITE_` prefix is now misleading. Rename to `KIMI_AUTH_URL`/`KIMI_APP_ID` keeping backwards compatibility, alongside the `JWT_SECRET` → `SESSION_SECRET` rename ([ADR-002](docs/ADR.md)) | Not started |
 | **H-9** | The thread renders a fixed most-recent 50 messages with no way to load older ones — `message.listByConversation` takes `limit`/`offset` and the client passes `limit: 50` and never moves. So a conversation longer than 50 messages is silently truncated, and P-UX-4's jump-to-message has to tell the member when a search hit is further back than the loaded window rather than going to it. Found while building P-UX-4 | ✅ Done — optional exclusive `cursor` (message id) on `listByConversation`; Chat loads older pages with Load older. First page unchanged. Jump still only hits loaded pages. |
 | **H-6** | `.env.example` ships `NODE_ENV=development`, so a `cp .env.example .env` followed by `npm run build` emits a **development** React bundle — 839 KB instead of 597 KB, with dev warnings shipped to users. Found while verifying S-8. Make `npm run build` force `NODE_ENV=production` | ✅ Done |
+| **H-10** | Replace `Mangu-Platforms` with `Mangu-Communications` in reference docs — ALISONS.md, SECURITY.md, ADR.md, TEST_PLAN.md, SRS.md, API_CONTRACT.md, TECH_SPEC.md, DATA_MODEL.md, DELIVERY_RECONCILIATION.md, PRD.md, CURRENT_STATUS.md. SETUP.md, README.md and BUILD_PLAN.md were fixed in P-TOOL-6 | Not started |
 
 ---
 
