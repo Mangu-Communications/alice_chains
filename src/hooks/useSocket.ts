@@ -121,6 +121,9 @@ interface ClientToServerEvents {
 
 export type ConnectionState = "connecting" | "connected" | "disconnected";
 
+/** The return type of `useSocket()`, for components that accept it as a prop. */
+export type SocketManager = ReturnType<typeof useSocket>;
+
 export function useSocket() {
   const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
   // P-UX-2. The socket's state was invisible to the app, so a send into a dead
