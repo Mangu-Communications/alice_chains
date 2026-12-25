@@ -6,21 +6,14 @@ import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { trpc } from "@/providers/trpc";
 import { useNavigate } from "react-router";
-import {
-  MessageCircle,
-  MoreVertical,
-  Search,
-  Users,
-  Images,
-  Menu,
-  X,
-} from "lucide-react";
+import { MessageCircle, Users } from "lucide-react";
 import { ConversationSidebar } from "@/pages/chat/ConversationSidebar";
 import { MessageThread } from "@/pages/chat/MessageThread";
 import { CONVERSATION_SKIP_TARGET_ID } from "@/lib/keyboard-nav";
 import { MessageComposer } from "@/pages/chat/MessageComposer";
 import { GroupSettingsDialog } from "@/pages/chat/GroupSettingsDialog";
-import { VoiceCallPanel } from "@/pages/chat/VoiceCallPanel";
+import { ChatHeader } from "@/pages/chat/ChatHeader";
+import { SearchOverlay } from "@/pages/chat/SearchOverlay";
 import { COMPOSER_MAX_HEIGHT } from "@/pages/chat/composer-display";
 import {
   flattenMessagePages,
@@ -33,18 +26,8 @@ import {
   shouldRejoinOpenConversation,
 } from "@/lib/connection-recovery";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Spinner } from "@/components/ui/spinner";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import { t, formatMessageTimestamp } from "@/i18n";
+import { t } from "@/i18n";
 import { LiveRegion } from "@/components/LiveRegion";
 import { ConnectionBanner } from "@/components/ConnectionBanner";
 import { InstallPromptBanner } from "@/components/InstallPrompt";
@@ -57,7 +40,6 @@ import {
   insertAtCaret,
 } from "@/lib/composer";
 import {
-  avatarInitial,
   contactsNotInConversation,
   conversationMatchesQuery,
   isGroupOwner as callerIsGroupOwner,
@@ -828,7 +810,6 @@ export default function Chat() {
     otherMemberId !== null &&
     (blockedContacts ?? []).some((b) => b.contactUserId === otherMemberId);
 
-  const isGroup = activeConversation?.type === "group";
   const isGroupOwner = callerIsGroupOwner(
     activeConversation?.type,
     activeConversation?.createdBy,
@@ -876,177 +857,39 @@ export default function Chat() {
         <InstallPromptBanner />
         {activeConversation && activeConversationId ? (
           <>
-            {/* Chat Header */}
-            <header className="flex items-center gap-4 px-4 py-3 border-b border-border bg-card/30 backdrop-blur-sm">
-              {isMobile && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("a11y.openSidebar")}
-                  onClick={() => setSidebarOpen(true)}
-                >
-                  <Menu className="w-5 h-5" />
-                </Button>
-              )}
-              <div className="relative">
-                <Avatar className="w-10 h-10">
-                  <AvatarImage src={activeConversation.displayAvatar || undefined} />
-                  <AvatarFallback className="bg-primary/20 text-primary">
-                    {avatarInitial(activeConversation.displayName, "")}
-                  </AvatarFallback>
-                </Avatar>
-                {activeConversation.type === "direct" &&
-                  activeConversation.participants.find(
-                    (p) => p.userId !== user?.id && isUserOnline(p.userId)
-                  ) && (
-                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-background rounded-full" />
-                  )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h2 className="font-semibold text-sm truncate">
-                  {activeConversation.displayName}
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  {activeConversation.type === "direct"
-                    ? activeConversation.participants.find(
-                        (p) =>
-                          p.userId !== user?.id && isUserOnline(p.userId)
-                      )
-                      ? t("status.online")
-                      : t("status.offline")
-                    : t("count.members", activeConversation.participants.length)}
-                </p>
-              </div>
-              <div className="flex items-center gap-1">
-                {/*
-                  P-CALL-2/3: voice and video buttons on the real call flow.
-                  Search is live as of P-SEARCH-1. TURN credentials are P-CALL-4.
-                */}
-                <VoiceCallPanel
-                  selfId={user?.id ?? null}
-                  conversationId={activeConversationId}
-                  peerUserId={otherDirectMemberId(
-                    activeConversation.type,
-                    activeConversation.participants,
-                    user?.id,
-                  )}
-                  peerName={activeConversation.displayName}
-                  isDirect={activeConversation.type === "direct"}
-                  conversations={conversations ?? []}
-                  socket={socket}
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("a11y.searchMessages")}
-                  aria-expanded={searchOpen}
-                  onClick={() => {
-                    setSearchOpen((open) => !open);
-                    setMessageQuery("");
-                  }}
-                >
-                  <Search className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("a11y.openMedia")}
-                  onClick={() => setMediaOpen(true)}
-                >
-                  <Images className="w-4 h-4" />
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("a11y.conversationMenu")}
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {/*
-                      P-UX-1. Mute is a real preference now: all, mentions, or
-                      off for this conversation only.
-                    */}
-                    <DropdownMenuItem
-                      disabled={setNotifyLevel.isPending}
-                      onClick={() =>
-                        setNotifyLevel.mutate({
-                          conversationId: activeConversation.id,
-                          level: "all",
-                        })
-                      }
-                    >
-                      {activeConversation.notifyLevel === "all" ? "✓ " : ""}All messages
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      disabled={setNotifyLevel.isPending}
-                      onClick={() =>
-                        setNotifyLevel.mutate({
-                          conversationId: activeConversation.id,
-                          level: "mentions",
-                        })
-                      }
-                    >
-                      {activeConversation.notifyLevel === "mentions" ? "✓ " : ""}Mentions only
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      disabled={setNotifyLevel.isPending}
-                      onClick={() =>
-                        setNotifyLevel.mutate({
-                          conversationId: activeConversation.id,
-                          level: "off",
-                        })
-                      }
-                    >
-                      {activeConversation.notifyLevel === "off" ? "✓ " : ""}Notifications off
-                    </DropdownMenuItem>
-                    {isGroup && (
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setGroupNameDraft(activeConversation?.name ?? "");
-                          setGroupDialogOpen(true);
-                        }}
-                        className="gap-2"
-                      >
-                        <Users className="w-4 h-4" />
-                        Group settings
-                      </DropdownMenuItem>
-                    )}
-                    {otherMemberId !== null &&
-                      (isOtherMemberBlocked ? (
-                        <DropdownMenuItem
-                          onClick={() =>
-                            unblockUser.mutate({ contactUserId: otherMemberId })
-                          }
-                          disabled={unblockUser.isPending}
-                        >
-                          {unblockUser.isPending ? "Unblocking…" : "Unblock"}
-                        </DropdownMenuItem>
-                      ) : (
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() =>
-                            blockUser.mutate({ contactUserId: otherMemberId })
-                          }
-                          disabled={blockUser.isPending}
-                        >
-                          {blockUser.isPending ? "Blocking…" : "Block user"}
-                        </DropdownMenuItem>
-                      ))}
-                    <DropdownMenuItem
-                      onClick={() => navigate("/contacts")}
-                      className="gap-2"
-                    >
-                      <Users className="w-4 h-4" />
-                      Manage contacts
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </header>
+            <ChatHeader
+              conversation={activeConversation}
+              conversationId={activeConversationId}
+              conversations={conversations ?? []}
+              selfId={user?.id}
+              isMobile={isMobile}
+              isUserOnline={isUserOnline}
+              socket={socket}
+              searchOpen={searchOpen}
+              isOtherMemberBlocked={isOtherMemberBlocked}
+              otherMemberId={otherMemberId}
+              blockPending={blockUser.isPending}
+              unblockPending={unblockUser.isPending}
+              setNotifyPending={setNotifyLevel.isPending}
+              onOpenSidebar={() => setSidebarOpen(true)}
+              onToggleSearch={() => {
+                setSearchOpen((open) => !open);
+                setMessageQuery("");
+              }}
+              onOpenMedia={() => setMediaOpen(true)}
+              onOpenGroupSettings={() => {
+                setGroupNameDraft(activeConversation?.name ?? "");
+                setGroupDialogOpen(true);
+              }}
+              onBlock={(userId) => blockUser.mutate({ contactUserId: userId })}
+              onUnblock={(userId) => unblockUser.mutate({ contactUserId: userId })}
+              onSetNotifyLevel={(level) =>
+                setNotifyLevel.mutate({
+                  conversationId: activeConversation.id,
+                  level,
+                })
+              }
+            />
 
             {/* Messages Area */}
             <ConnectionBanner
@@ -1055,122 +898,19 @@ export default function Chat() {
             />
 
             {searchOpen && (
-              <div className="border-b border-border bg-card/30 px-4 py-3 space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      value={messageQuery}
-                      onChange={(e) => setMessageQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape") setSearchOpen(false);
-                      }}
-                      placeholder={
-                        searchEverywhere
-                          ? t("search.placeholderGlobal")
-                          : t("search.placeholderConversation")
-                      }
-                      aria-label={t("a11y.searchMessages")}
-                      className="pl-9 bg-secondary/50 border-0"
-                      autoFocus
-                    />
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("a11y.closeSearch")}
-                    onClick={() => setSearchOpen(false)}
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs">
-                  {/*
-                    P-SEARCH-2. The same query, two scopes. `aria-pressed`
-                    rather than two links, because this toggles the scope of
-                    what is already on screen.
-                  */}
-                  {[false, true].map((everywhere) => (
-                    <button
-                      key={String(everywhere)}
-                      onClick={() => setSearchEverywhere(everywhere)}
-                      aria-pressed={searchEverywhere === everywhere}
-                      className={`px-2 py-1 rounded-md transition-colors ${
-                        searchEverywhere === everywhere
-                          ? "bg-primary/20 text-primary"
-                          : "text-muted-foreground hover:bg-secondary/60"
-                      }`}
-                    >
-                      {everywhere
-                        ? t("search.scopeEverywhere")
-                        : t("search.scopeThisConversation")}
-                    </button>
-                  ))}
-                  {messageQueryIsSearchable && messageSearch.isSuccess && (
-                    <span className="ml-auto text-muted-foreground" role="status">
-                      {t("search.resultCount", messageSearch.data.length)}
-                    </span>
-                  )}
-                </div>
-
-                <ScrollArea className="max-h-64">
-                  {!messageQueryIsSearchable ? (
-                    <p className="text-xs text-muted-foreground py-4 text-center">
-                      {t("search.prompt", MIN_SEARCH_QUERY_LENGTH)}
-                    </p>
-                  ) : messageSearch.isPending ? (
-                    <div className="py-4 text-center">
-                      <Spinner className="w-5 h-5 mx-auto" />
-                    </div>
-                  ) : messageSearch.isError ? (
-                    <p className="text-xs text-muted-foreground py-4 text-center">
-                      {messageSearch.error.message}
-                    </p>
-                  ) : messageSearch.data.length === 0 ? (
-                    <p className="text-xs text-muted-foreground py-4 text-center">
-                      {t("search.noResults")}
-                    </p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {messageSearch.data.map((result) => (
-                        <li key={result.id}>
-                          <button
-                            onClick={() => {
-                              // P-UX-4. Previously this opened the
-                              // conversation and left the member to find the
-                              // message they had just searched for.
-                              jumpToMessage(result.id, result.conversationId);
-                              setSearchOpen(false);
-                            }}
-                            className="w-full text-left px-3 py-2 rounded-lg hover:bg-secondary/60 transition-colors"
-                          >
-                            <div className="flex items-baseline justify-between gap-2">
-                              <span className="text-xs font-medium truncate">
-                                {result.senderName || "Unknown"}
-                                {searchEverywhere && (
-                                  <span className="text-muted-foreground font-normal">
-                                    {" · "}
-                                    {result.conversationType === "group"
-                                      ? result.conversationName || "Group"
-                                      : "Direct"}
-                                  </span>
-                                )}
-                              </span>
-                              <span className="text-[10px] text-muted-foreground flex-shrink-0">
-                                {formatMessageTimestamp(result.createdAt)}
-                              </span>
-                            </div>
-                            <p className="text-xs text-muted-foreground truncate mt-0.5">
-                              {result.content}
-                            </p>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </ScrollArea>
-              </div>
+              <SearchOverlay
+                messageQuery={messageQuery}
+                searchEverywhere={searchEverywhere}
+                results={messageSearch.isSuccess ? messageSearch.data : undefined}
+                isPending={messageSearch.isPending}
+                isError={messageSearch.isError}
+                errorMessage={messageSearch.error?.message}
+                isSearchable={messageQueryIsSearchable}
+                onQueryChange={setMessageQuery}
+                onScopeChange={setSearchEverywhere}
+                onClose={() => setSearchOpen(false)}
+                onJumpToMessage={jumpToMessage}
+              />
             )}
 
             <MessageThread
