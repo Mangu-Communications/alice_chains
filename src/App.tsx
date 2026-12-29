@@ -17,6 +17,7 @@ import NotFound from "./pages/NotFound";
 const Chat = lazy(() => import("./pages/Chat"));
 const Contacts = lazy(() => import("./pages/Contacts"));
 const Settings = lazy(() => import("./pages/Settings"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 export default function App() {
   return (
@@ -46,6 +47,14 @@ export default function App() {
           element={
             <Suspense fallback={<AuthLayoutSkeleton />}>
               <Settings />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={<AuthLayoutSkeleton />}>
+              <Admin />
             </Suspense>
           }
         />
