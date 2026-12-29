@@ -860,8 +860,10 @@ export default function Chat() {
         onCloseSidebar={() => setSidebarOpen(false)}
         onSearchQueryChange={setSearchQuery}
         onSelectConversation={selectConversation}
+        isAdmin={isAdmin}
         onOpenContacts={() => navigate("/contacts")}
         onOpenSettings={() => navigate("/settings")}
+        onOpenAdmin={() => navigate("/admin")}
         onLogout={logout}
       />
 

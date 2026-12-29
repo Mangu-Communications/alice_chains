@@ -13,6 +13,7 @@ import {
   MoreVertical,
   Search,
   Settings,
+  Shield,
   UserPlus,
   Users,
   X,
@@ -65,11 +66,13 @@ export type ConversationSidebarProps = {
   selfId: number | undefined;
   isUserOnline: (userId: number) => boolean;
   push: SidebarPush;
+  isAdmin?: boolean;
   onCloseSidebar: () => void;
   onSearchQueryChange: (query: string) => void;
   onSelectConversation: (id: number) => void;
   onOpenContacts: () => void;
   onOpenSettings: () => void;
+  onOpenAdmin?: () => void;
   onLogout: () => void;
 };
 
@@ -83,11 +86,13 @@ export function ConversationSidebar({
   selfId,
   isUserOnline,
   push,
+  isAdmin,
   onCloseSidebar,
   onSearchQueryChange,
   onSelectConversation,
   onOpenContacts,
   onOpenSettings,
+  onOpenAdmin,
   onLogout,
 }: ConversationSidebarProps) {
   return (
@@ -288,6 +293,15 @@ export function ConversationSidebar({
                 <Settings className="w-4 h-4" />
                 Settings
               </DropdownMenuItem>
+              {isAdmin && onOpenAdmin && (
+                <DropdownMenuItem
+                  onClick={() => onOpenAdmin()}
+                  className="gap-2"
+                >
+                  <Shield className="w-4 h-4" />
+                  Administration
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onClick={() => onOpenContacts()}
                 className="gap-2"
