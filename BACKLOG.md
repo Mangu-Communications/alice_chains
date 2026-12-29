@@ -85,6 +85,7 @@ Work top to bottom. Do not start a task whose dependency is unmet. A task is don
 | **P-UX-3** | Composer — shift+enter, character counter, emoji picker, paste-to-attach | P1 | F-4 | ✅ Done |
 | **P-UX-4** | Thread search and media drawer | P2 | F-4, P-SEARCH-1 | ✅ Done |
 | **P-LINK-1** | Detect URLs, render with `rel=noopener noreferrer`, no unfurling | P2 | — | ✅ Done |
+| **ADMIN-UI** | Build `/admin` page for the existing admin tRPC router (S-18) — member list with deactivate/reactivate, audit log | P1 | S-18 | ✅ PR #63 |
 
 ## Wave 7 — Operator tooling
 
