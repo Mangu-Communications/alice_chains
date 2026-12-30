@@ -26,7 +26,10 @@
     "db:verify-migration": "node --env-file-if-exists=.env scripts/verify-constraint-migration.mjs",
     "generate-vapid": "node scripts/generate-vapid.mjs",
     "check:bundle": "node scripts/check-bundle-size.mjs",
-    "check:a11y": "node scripts/check-a11y-labels.mjs"
+    "check:a11y": "node scripts/check-a11y-labels.mjs",
+    "compose:up": "docker compose up -d db",
+    "compose:down": "docker compose down",
+    "compose:logs": "docker compose logs --tail 100 -f"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.8",

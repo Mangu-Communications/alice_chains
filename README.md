@@ -74,6 +74,14 @@ docker compose up             # app on http://localhost:3000
 | `npm run check:bundle` | assert the initial JS payload against the NFR-PERF-06 budget |
 | `npm run generate-vapid` | generate a VAPID key pair for web push |
 | `npm run db:verify-migration` | prove the constraint migration against a deliberately dirty scratch database |
+| `npm run compose:up` | start the MySQL container for local development |
+| `npm run compose:down` | stop and remove all Docker Compose containers |
+| `npm run compose:logs` | follow Docker Compose container logs |
+| `npm run test:watch` | Vitest in watch mode |
+| `npm run test:alice` | Alice AI eval fixtures |
+| `npm run format` | Prettier auto-format |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript type check without emitting |
 
 ## Configuration
 
