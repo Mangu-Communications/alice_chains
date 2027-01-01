@@ -80,8 +80,21 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test
-        run: npm test
+      # S-12a. Coverage collected alongside tests so no extra run is needed.
+      # The json-summary reporter writes coverage/coverage-summary.json for
+      # the upload step; the text reporter prints a table in the CI log.
+      - name: Test with coverage
+        run: npm run test:coverage
+
+      # S-12a. Upload the HTML coverage report as a build artifact so
+      # reviewers can inspect per-file and per-line coverage on any PR.
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
 
       - name: Lint
         run: npm run lint
